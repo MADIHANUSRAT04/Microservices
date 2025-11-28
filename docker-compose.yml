@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+
+  eureka-server:
+    build: ./EurekaServer
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - banking-net
+
+  api-gateway:
+    build: ./ApiGateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+    networks:
+      - banking-net
+
+  account-service:
+    build: ./AccountService
+    container_name: account-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - eureka-server
+      - mongo
+    networks:
+      - banking-net
+
+  transaction-service:
+    build: ./TransactionService
+    container_name: transaction-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - account-service
+      - eureka-server
+      - mongo
+    networks:
+      - banking-net
+
+  notification-service:
+    build: ./NotificationService
+    container_name: notification-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - eureka-server
+    networks:
+      - banking-net
+
+  mongo:
+    image: mongo:latest
+    container_name: mongo-db
+    restart: always
+    ports:
+      - "27017:27017"
+    networks:
+      - banking-net
+
+networks:
+  banking-net:
+    driver: bridge
